@@ -24,7 +24,7 @@ jobs:
           mv android-sdk/cmdline-tools/lib android-sdk/cmdline-tools/latest/
           yes | android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=android-sdk "platforms;android-34" "build-tools;34.0.0" "platform-tools"
       - name: Install Gradle
-        run: apt-get update -qq && apt-get install -y -qq gradle
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq gradle
       - name: Build
         run: |
           export ANDROID_HOME=/tmp/android-sdk
