@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.mihealth.hook">
+
+    <application
+        android:label="小米运动健康表盘破解"
+        android:icon="@android:drawable/ic_menu_gallery">
+
+        <meta-data
+            android:name="xposedmodule"
+            android:value="true" />
+
+        <meta-data
+            android:name="xposeddescription"
+            android:value="小米运动健康表盘付费机制绕过 - 让所有付费表盘可免费使用" />
+
+        <meta-data
+            android:name="xposedminversion"
+            android:value="82" />
+    </application>
+
+</manifest>
