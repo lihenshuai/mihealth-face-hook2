@@ -21,10 +21,10 @@ public class MiHealthHook implements IXposedHookLoadPackage {
 
         try {
             hookFaceData(lpparam);
-            hookWatchFace(lpparam);
             hookVipInfo(lpparam);
             hookMembershipHelper(lpparam);
             hookVipExpiredFace(lpparam);
+            hookFaceDownloadHelper(lpparam);
         } catch (Throwable t) {
             XposedBridge.log(TAG + ": hook error: " + t);
         }
@@ -60,38 +60,6 @@ public class MiHealthHook implements IXposedHookLoadPackage {
             });
 
         XposedBridge.log(TAG + ": FaceData hooks installed");
-    }
-
-    private void hookWatchFace(LoadPackageParam lpparam) {
-        Class<?> watchFaceClass = XposedHelpers.findClass(
-            "com.xiaomi.fitness.watch.face.export.data.WatchFace",
-            lpparam.classLoader);
-
-        XposedHelpers.findAndHookMethod(watchFaceClass, "isPurchaseFace",
-            new XC_MethodHook() {
-                @Override
-                protected void beforeHookedMethod(MethodHookParam param) {
-                    param.setResult(false);
-                }
-            });
-
-        XposedHelpers.findAndHookMethod(watchFaceClass, "getPurchase_status",
-            new XC_MethodHook() {
-                @Override
-                protected void beforeHookedMethod(MethodHookParam param) {
-                    param.setResult(0);
-                }
-            });
-
-        XposedHelpers.findAndHookMethod(watchFaceClass, "getPurchase_type",
-            new XC_MethodHook() {
-                @Override
-                protected void beforeHookedMethod(MethodHookParam param) {
-                    param.setResult(0);
-                }
-            });
-
-        XposedBridge.log(TAG + ": WatchFace hooks installed");
     }
 
     private void hookVipInfo(LoadPackageParam lpparam) {
@@ -163,6 +131,26 @@ public class MiHealthHook implements IXposedHookLoadPackage {
             XposedBridge.log(TAG + ": VipExpiredFaceData hooks installed");
         } catch (Throwable t) {
             XposedBridge.log(TAG + ": VipExpiredFaceData hook skipped: " + t);
+        }
+    }
+
+    private void hookFaceDownloadHelper(LoadPackageParam lpparam) {
+        try {
+            Class<?> helperClass = XposedHelpers.findClass(
+                "com.xiaomi.fitness.watch.face.helper.FaceDownloadHelper",
+                lpparam.classLoader);
+
+            XposedHelpers.findAndHookMethod(helperClass, "isVipFace",
+                new XC_MethodHook() {
+                    @Override
+                    protected void beforeHookedMethod(MethodHookParam param) {
+                        param.setResult(false);
+                    }
+                });
+
+            XposedBridge.log(TAG + ": FaceDownloadHelper hooks installed");
+        } catch (Throwable t) {
+            XposedBridge.log(TAG + ": FaceDownloadHelper hook skipped: " + t);
         }
     }
 }
