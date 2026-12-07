@@ -23,8 +23,12 @@ jobs:
           mv android-sdk/cmdline-tools/bin android-sdk/cmdline-tools/latest/
           mv android-sdk/cmdline-tools/lib android-sdk/cmdline-tools/latest/
           yes | android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=android-sdk "platforms;android-34" "build-tools;34.0.0" "platform-tools"
-      - name: Install Gradle
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq gradle
+      - name: Install Gradle 8.3
+        run: |
+          cd /tmp
+          wget -q https://services.gradle.org/distributions/gradle-8.3-bin.zip -O gradle.zip
+          unzip -q gradle.zip
+          echo "/tmp/gradle-8.3/bin" >> $GITHUB_PATH
       - name: Build
         run: |
           export ANDROID_HOME=/tmp/android-sdk
