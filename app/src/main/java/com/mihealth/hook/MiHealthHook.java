@@ -1,6 +1,3 @@
-// LSPosed Module - Xiaomi Sports Health Watch Face Payment Bypass
-// 编译后在LSPosed中激活即可，无需修改原APK
-
 package com.mihealth.hook;
 
 import de.robv.android.xposed.IXposedHookLoadPackage;
@@ -33,7 +30,6 @@ public class MiHealthHook implements IXposedHookLoadPackage {
         }
     }
 
-    // Hook FaceData.isPurchaseFace() -> return false (不需要付费)
     private void hookFaceData(LoadPackageParam lpparam) {
         Class<?> faceDataClass = XposedHelpers.findClass(
             "com.xiaomi.fitness.watch.face.export.data.FaceData",
@@ -47,7 +43,6 @@ public class MiHealthHook implements IXposedHookLoadPackage {
                 }
             });
 
-        // getPurchase_status() -> return 0 (免费)
         XposedHelpers.findAndHookMethod(faceDataClass, "getPurchase_status",
             new XC_MethodHook() {
                 @Override
@@ -56,7 +51,6 @@ public class MiHealthHook implements IXposedHookLoadPackage {
                 }
             });
 
-        // getPurchase_type() -> return 0
         XposedHelpers.findAndHookMethod(faceDataClass, "getPurchase_type",
             new XC_MethodHook() {
                 @Override
@@ -68,7 +62,6 @@ public class MiHealthHook implements IXposedHookLoadPackage {
         XposedBridge.log(TAG + ": FaceData hooks installed");
     }
 
-    // Hook WatchFace.isPurchaseFace() -> return false
     private void hookWatchFace(LoadPackageParam lpparam) {
         Class<?> watchFaceClass = XposedHelpers.findClass(
             "com.xiaomi.fitness.watch.face.export.data.WatchFace",
@@ -101,7 +94,6 @@ public class MiHealthHook implements IXposedHookLoadPackage {
         XposedBridge.log(TAG + ": WatchFace hooks installed");
     }
 
-    // Hook VipInfo.getWatchface() -> return true (VIP表盘权益激活)
     private void hookVipInfo(LoadPackageParam lpparam) {
         Class<?> vipInfoClass = XposedHelpers.findClass(
             "com.xiaomi.fitness.membership.export.data.VipInfo",
@@ -118,14 +110,21 @@ public class MiHealthHook implements IXposedHookLoadPackage {
         XposedBridge.log(TAG + ": VipInfo hooks installed");
     }
 
-    // Hook MembershipHelperImpl.getVipInfo() -> 强制 watchface=true
     private void hookMembershipHelper(LoadPackageParam lpparam) {
         Class<?> helperClass = XposedHelpers.findClass(
             "com.xiaomi.fitness.membership.impl.MembershipHelperImpl",
             lpparam.classLoader);
 
+        Class<?> continuationClass;
+        try {
+            continuationClass = Class.forName("kotlin.coroutines.Continuation");
+        } catch (ClassNotFoundException e) {
+            XposedBridge.log(TAG + ": Continuation class not found, skipping getVipInfo hook");
+            return;
+        }
+
         XposedHelpers.findAndHookMethod(helperClass, "getVipInfo",
-            boolean.class, Class.forName("kotlin.coroutines.Continuation"),
+            boolean.class, continuationClass,
             new XC_MethodHook() {
                 @Override
                 protected void afterHookedMethod(MethodHookParam param) {
@@ -147,14 +146,12 @@ public class MiHealthHook implements IXposedHookLoadPackage {
         XposedBridge.log(TAG + ": MembershipHelperImpl hooks installed");
     }
 
-    // Hook VipExpiredFaceData - 阻止VIP过期表盘弹窗
     private void hookVipExpiredFace(LoadPackageParam lpparam) {
         try {
             Class<?> vipExpiredClass = XposedHelpers.findClass(
                 "com.xiaomi.fitness.membership.export.data.VipExpiredFaceData",
                 lpparam.classLoader);
 
-            // getWatchfaceList() -> return empty list
             XposedHelpers.findAndHookMethod(vipExpiredClass, "getWatchfaceList",
                 new XC_MethodHook() {
                     @Override
